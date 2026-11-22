@@ -208,6 +208,9 @@ using (var scope = app.Services.CreateScope())
         // Seed Otchikwama (Ordem da Missa)
         await CatecismoOtcSeeder.SeedAsync(db);
 
+        // Seed Catecismo e orações em Ngangela
+        await CatecismoNgangelaSeeder.SeedAsync(db);
+
         // Seed Cânticos Kimbundu
         await CanticoKmbSeeder.SeedAsync(db);
 
