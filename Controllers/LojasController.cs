@@ -433,8 +433,7 @@ namespace MissaoBackend.Controllers
             if (loja == null) return NotFound();
 
             var produtoIds = await _db.Produtos.Where(p => p.LojaId == loja.Id).Select(p => p.Id).ToListAsync();
-            var temEncomendas = await _db.Encomendas.AnyAsync(e => e.LojaId == loja.Id)
-                || (produtoIds.Count > 0 && await _db.ItensEncomenda.AnyAsync(i => produtoIds.Contains(i.ProdutoId)));
+            var temEncomendas = await TemEncomendasAsync(loja.Id, produtoIds);
 
             if (!temEncomendas)
             {
@@ -541,20 +540,33 @@ namespace MissaoBackend.Controllers
             return NoContent();
         }
 
+        // DELETE /api/lojas/{id}?comProdutos=true — o Gestor elimina a loja e, se o pedir
+        // expressamente, os produtos dela. Sem o parâmetro, uma loja com produtos não se
+        // elimina (as apps já instaladas avisam que só é possível sem produtos).
+        // Com encomendas no histórico nunca se elimina.
         [HttpDelete("{id:int}")]
         [Authorize(Policy = "Gestor")]
-        public async Task<IActionResult> Eliminar(int id)
+        public async Task<IActionResult> Eliminar(int id, [FromQuery] bool comProdutos = false)
         {
             var loja = await _db.Lojas.FindAsync(id);
             if (loja == null) return NotFound();
 
-            var temProdutos = await _db.Produtos.AnyAsync(p => p.LojaId == id);
-            if (temProdutos)
-                return BadRequest("Não é possível eliminar: a loja ainda tem produtos. Desative-a em vez de eliminar.");
+            var produtos = await _db.Produtos.Where(p => p.LojaId == id).ToListAsync();
+            if (await TemEncomendasAsync(id, produtos.Select(p => p.Id).ToList()))
+                return BadRequest("Não é possível eliminar: a loja tem encomendas no histórico. Pause-a em vez de eliminar.");
+            if (produtos.Count > 0 && !comProdutos)
+                return BadRequest("Não é possível eliminar: a loja ainda tem produtos. Pause-a, ou elimine-a no site de administração.");
 
+            _db.Produtos.RemoveRange(produtos);
             _db.Lojas.Remove(loja);
             await _db.SaveChangesAsync();
+            await ApagarImagensSemUsoAsync(produtos.Select(p => p.ImagemUrl));
             return NoContent();
         }
+
+        // Há encomendas à loja, ou itens de encomenda com algum dos seus produtos?
+        private async Task<bool> TemEncomendasAsync(int lojaId, List<int> produtoIds) =>
+            await _db.Encomendas.AnyAsync(e => e.LojaId == lojaId)
+            || (produtoIds.Count > 0 && await _db.ItensEncomenda.AnyAsync(i => produtoIds.Contains(i.ProdutoId)));
     }
 }
