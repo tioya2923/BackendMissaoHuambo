@@ -8,7 +8,9 @@ namespace MissaoBackend.Seeds;
 public static class Calendario2026Seeder
 {
     private const string ResourceName = "MissaoBackend.Seeds.Calendario2026.json";
-    private const int VersaoActual = 2;
+    // Sobe quando as leituras do ficheiro são corrigidas: os dias já guardados são então actualizados uma única vez.
+    // v3: salmos responsoriais com as estrofes e o texto do Lecionário (antes eram mostrados sempre de 2 em 2 linhas).
+    private const int VersaoActual = 3;
     private const string ChaveVersao = "Calendario2026.Versao";
 
     public static async Task SeedAsync(AppDbContext db)
