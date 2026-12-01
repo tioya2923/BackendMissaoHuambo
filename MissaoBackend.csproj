@@ -26,6 +26,7 @@
     <EmbeddedResource Include="Seeds\Calendario2026.json" LogicalName="MissaoBackend.Seeds.Calendario2026.json" />
     <EmbeddedResource Include="Seeds\Calendario2027.json" LogicalName="MissaoBackend.Seeds.Calendario2027.json" />
     <EmbeddedResource Include="Seeds\CatecismoNgangela.json" LogicalName="MissaoBackend.Seeds.CatecismoNgangela.json" />
+    <EmbeddedResource Include="Seeds\OrdinarioMissa.json" LogicalName="MissaoBackend.Seeds.OrdinarioMissa.json" />
   </ItemGroup>
 
   <ItemGroup>

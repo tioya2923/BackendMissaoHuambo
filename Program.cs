@@ -198,6 +198,9 @@ using (var scope = app.Services.CreateScope())
         // Seed Catecismo PT
         await CatecismoPtSeeder.SeedAsync(db);
 
+        // Ordinário da Missa (tópico do Catecismo em Português, a seguir às Orações)
+        await OrdinarioMissaSeeder.SeedAsync(db);
+
         // Seed Cânticos PT
         await CanticoPtSeeder.SeedAsync(db);
 
