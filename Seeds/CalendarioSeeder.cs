@@ -13,7 +13,8 @@ public static class CalendarioSeeder
     // actualizados uma única vez (depois disso, edições feitas pelo administrador são respeitadas).
     // v5: salmos responsoriais com as estrofes e o texto do Lecionário (antes eram mostrados sempre de 2 em 2 linhas).
     // v6: revisão linha a linha pelos PDFs (leituras, Evangelhos, aclamações, salmos, parágrafos e fechos).
-    private const int VersaoActual = 6;
+    // v7: sequências de Pentecostes e do Corpo de Deus.
+    private const int VersaoActual = 7;
     private const string ChaveVersao = "Calendario2027.Versao";
 
     public static async Task SeedAsync(AppDbContext db)

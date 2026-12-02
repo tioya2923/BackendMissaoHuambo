@@ -11,7 +11,8 @@ public static class Calendario2026Seeder
     // Sobe quando as leituras do ficheiro são corrigidas: os dias já guardados são então actualizados uma única vez.
     // v3: salmos responsoriais com as estrofes e o texto do Lecionário (antes eram mostrados sempre de 2 em 2 linhas).
     // v4: revisão linha a linha pelos PDFs (leituras, Evangelhos, aclamações, salmos, parágrafos e fechos).
-    private const int VersaoActual = 4;
+    // v5: sequências de Pentecostes e do Corpo de Deus.
+    private const int VersaoActual = 5;
     private const string ChaveVersao = "Calendario2026.Versao";
 
     public static async Task SeedAsync(AppDbContext db)
