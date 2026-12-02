@@ -12,7 +12,8 @@ public static class CalendarioSeeder
     // Sobe quando o ficheiro do calendário de 2027 é corrigido: os dias já guardados são então
     // actualizados uma única vez (depois disso, edições feitas pelo administrador são respeitadas).
     // v5: salmos responsoriais com as estrofes e o texto do Lecionário (antes eram mostrados sempre de 2 em 2 linhas).
-    private const int VersaoActual = 5;
+    // v6: revisão linha a linha pelos PDFs (leituras, Evangelhos, aclamações, salmos, parágrafos e fechos).
+    private const int VersaoActual = 6;
     private const string ChaveVersao = "Calendario2027.Versao";
 
     public static async Task SeedAsync(AppDbContext db)
