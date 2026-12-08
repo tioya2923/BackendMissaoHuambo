@@ -22,7 +22,7 @@ public static class OrdinarioMissaSeeder
     private const string ResourceName = "MissaoBackend.Seeds.OrdinarioMissa.json";
     private const string TituloTopico = "Ordinário da Missa";
     private const string ChaveVersao = "OrdinarioMissa.Versao";
-    private const int VersaoActual = 1;
+    private const int VersaoActual = 2;                    // 2: «Vos fizestes», «Lembrai-Vos»
 
     private sealed class EntradaJson
     {
@@ -58,9 +58,18 @@ public static class OrdinarioMissaSeeder
         }
         else
         {
-            // versão nova do ficheiro: troca os textos deste tópico (e só estes)
-            var antigos = await db.CatecismosPt.Where(c => c.CatecismoPtTopicoId == topico.Id).ToListAsync();
-            db.CatecismosPt.RemoveRange(antigos);
+            var antigos = await db.CatecismosPt.Where(c => c.CatecismoPtTopicoId == topico.Id).OrderBy(c => c.Id).ToListAsync();
+            // versão nova com os mesmos textos pela mesma ordem: corrige-os no mesmo registo (a app guarda os Ids)
+            if (antigos.Count == entradas.Count && antigos.Zip(entradas).All(p => p.First.Titulo == p.Second.Titulo))
+            {
+                foreach (var (antigo, e) in antigos.Zip(entradas)) antigo.Texto = e.Texto;
+                registoVersao ??= db.ConfiguracaoSistema.Add(new ConfiguracaoSistema { Chave = ChaveVersao }).Entity;
+                registoVersao.Valor = VersaoActual.ToString();
+                await db.SaveChangesAsync();
+                Console.WriteLine($"✓ Ordinário da Missa: {entradas.Count} textos actualizados.");
+                return;
+            }
+            db.CatecismosPt.RemoveRange(antigos);          // mudou a estrutura: troca os textos deste tópico (e só estes)
         }
 
         // pela ordem do livro: os Ids (e portanto a ordem de apresentação) seguem a ordem do ficheiro

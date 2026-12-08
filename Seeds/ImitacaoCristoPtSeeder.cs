@@ -20,7 +20,7 @@ public static class ImitacaoCristoPtSeeder
     private const string ResourceName = "MissaoBackend.Seeds.ImitacaoCristoPt.json";
     private const string TituloTopico = "Imitação de Cristo";
     private const string ChaveVersao = "ImitacaoCristoPt.Versao";
-    private const int VersaoActual = 2;                    // 2: linha em branco só entre os pontos numerados
+    private const int VersaoActual = 3;                    // 3: maiúsculas nos pronomes de Deus, Jesus e Maria
 
     private sealed class EntradaJson
     {
@@ -62,8 +62,9 @@ public static class ImitacaoCristoPtSeeder
         // Numa versão nova, o texto é actualizado no mesmo registo: a app guarda os Ids que já abriu.
         foreach (var e in entradas)
         {
-            var existente = existentes.FirstOrDefault(c => c.Titulo == e.Titulo);
-            if (existente != null) existente.Texto = e.Texto;
+            // sem distinguir maiúsculas: um título pode mudar só nisso (a 3 passou "a ele" a "a Ele")
+            var existente = existentes.FirstOrDefault(c => string.Equals(c.Titulo, e.Titulo, StringComparison.OrdinalIgnoreCase));
+            if (existente != null) { existente.Titulo = e.Titulo; existente.Texto = e.Texto; }
             else topico.CatecismosPt.Add(new CatecismoPt { Titulo = e.Titulo, Texto = e.Texto, Slug = SlugHelper.Slugify(e.Titulo), IdiomaId = idiomaId });
         }
 
