@@ -28,6 +28,7 @@
     <EmbeddedResource Include="Seeds\CatecismoNgangela.json" LogicalName="MissaoBackend.Seeds.CatecismoNgangela.json" />
     <EmbeddedResource Include="Seeds\OrdinarioMissa.json" LogicalName="MissaoBackend.Seeds.OrdinarioMissa.json" />
     <EmbeddedResource Include="Seeds\ImitacaoCristoUmb.json" LogicalName="MissaoBackend.Seeds.ImitacaoCristoUmb.json" />
+    <EmbeddedResource Include="Seeds\ImitacaoCristoPt.json" LogicalName="MissaoBackend.Seeds.ImitacaoCristoPt.json" />
   </ItemGroup>
 
   <ItemGroup>
