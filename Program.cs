@@ -215,6 +215,9 @@ using (var scope = app.Services.CreateScope())
         // Seed Catecismo e orações em Ngangela
         await CatecismoNgangelaSeeder.SeedAsync(db);
 
+        // Imitação de Cristo (Catecismo em Umbundu, a seguir ao Elongiso)
+        await ImitacaoCristoUmbSeeder.SeedAsync(db);
+
         // Seed Cânticos Kimbundu
         await CanticoKmbSeeder.SeedAsync(db);
 

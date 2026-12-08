@@ -1,0 +1,72 @@
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using MissaoBackend.Data;
+using MissaoBackend.Models;
+using MissaoBackend.Utils;
+
+namespace MissaoBackend.Seeds;
+
+/// <summary>
+/// "Uñgame wa Kilisitu" (Imitação de Cristo, de Tomás de Kémpis, tradução do Pe. José Soma) como um tópico do
+/// Catecismo em Umbundu, a seguir ao Elongiso: o Ulandu (prefácio) e um texto por capítulo
+/// (Seeds/ImitacaoCristoUmb.json). Lista simples, sem subtópicos, para abrir em todas as versões da app.
+///
+/// Só escreve na primeira vez (ou quando a VersaoActual sobe): depois disso o que o administrador alterar ou apagar
+/// é respeitado.
+/// </summary>
+public static class ImitacaoCristoUmbSeeder
+{
+    private const string ResourceName = "MissaoBackend.Seeds.ImitacaoCristoUmb.json";
+    private const string TituloTopico = "Uñgame wa Kilisitu";
+    private const string ChaveVersao = "ImitacaoCristoUmb.Versao";
+    private const int VersaoActual = 1;
+
+    private sealed class EntradaJson
+    {
+        public string Titulo { get; set; } = string.Empty;
+        public string Texto { get; set; } = string.Empty;
+    }
+
+    public static async Task SeedAsync(AppDbContext db)
+    {
+        var idiomaId = await db.Idiomas.Where(i => i.Codigo == "umb").Select(i => i.Id).FirstOrDefaultAsync();
+        if (idiomaId == 0) return;
+
+        var registoVersao = await db.ConfiguracaoSistema.FirstOrDefaultAsync(c => c.Chave == ChaveVersao);
+        if (int.TryParse(registoVersao?.Valor, out var versaoGuardada) && versaoGuardada >= VersaoActual) return;
+
+        await using var stream = typeof(ImitacaoCristoUmbSeeder).Assembly.GetManifestResourceStream(ResourceName)
+            ?? throw new InvalidOperationException($"Recurso não encontrado: {ResourceName}.");
+        var entradas = await JsonSerializer.DeserializeAsync<List<EntradaJson>>(
+            stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            ?? throw new InvalidDataException("A Imitação de Cristo não contém dados válidos.");
+        if (entradas.Count == 0 || entradas.Any(e => string.IsNullOrWhiteSpace(e.Titulo) || string.IsNullOrWhiteSpace(e.Texto)))
+            throw new InvalidDataException("A Imitação de Cristo tem textos vazios.");
+
+        var slugTopico = SlugHelper.Slugify(TituloTopico);
+        var topico = await db.CatecismoPtTopicos
+            .FirstOrDefaultAsync(t => t.IdiomaId == idiomaId && t.ParentId == null && t.Slug == slugTopico);
+        if (topico == null)
+        {
+            topico = new CatecismoPtTopico { Titulo = TituloTopico, Slug = slugTopico, IdiomaId = idiomaId };
+            db.CatecismoPtTopicos.Add(topico);
+        }
+        else
+        {
+            // versão nova do ficheiro: troca os textos deste tópico (e só estes)
+            db.CatecismosPt.RemoveRange(await db.CatecismosPt.Where(c => c.CatecismoPtTopicoId == topico.Id).ToListAsync());
+        }
+
+        // pela ordem do livro: os Ids (e portanto a ordem de apresentação) seguem a ordem do ficheiro
+        foreach (var e in entradas)
+            topico.CatecismosPt.Add(new CatecismoPt { Titulo = e.Titulo, Texto = e.Texto, Slug = SlugHelper.Slugify(e.Titulo), IdiomaId = idiomaId });
+
+        if (registoVersao == null)
+            db.ConfiguracaoSistema.Add(new ConfiguracaoSistema { Chave = ChaveVersao, Valor = VersaoActual.ToString() });
+        else
+            registoVersao.Valor = VersaoActual.ToString();
+
+        await db.SaveChangesAsync();                       // tudo de uma vez: ou fica completo ou não fica nada
+        Console.WriteLine($"✓ Imitação de Cristo: {entradas.Count} textos no Catecismo em Umbundu.");
+    }
+}
