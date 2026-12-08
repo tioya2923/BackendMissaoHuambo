@@ -203,6 +203,7 @@ using (var scope = app.Services.CreateScope())
 
         // Seed Cânticos PT
         await CanticoPtSeeder.SeedAsync(db);
+        await CanticosNovosSeeder.SeedAsync(db);
 
         // Seed Latim
         await CanticoLatSeeder.SeedAsync(db);
