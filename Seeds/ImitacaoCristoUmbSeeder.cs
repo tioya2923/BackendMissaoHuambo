@@ -19,7 +19,7 @@ public static class ImitacaoCristoUmbSeeder
     private const string ResourceName = "MissaoBackend.Seeds.ImitacaoCristoUmb.json";
     private const string TituloTopico = "Uñgame wa Kilisitu";
     private const string ChaveVersao = "ImitacaoCristoUmb.Versao";
-    private const int VersaoActual = 1;
+    private const int VersaoActual = 2;                    // 2: retiradas passagens que o original repetia
 
     private sealed class EntradaJson
     {
@@ -46,6 +46,7 @@ public static class ImitacaoCristoUmbSeeder
         var slugTopico = SlugHelper.Slugify(TituloTopico);
         var topico = await db.CatecismoPtTopicos
             .FirstOrDefaultAsync(t => t.IdiomaId == idiomaId && t.ParentId == null && t.Slug == slugTopico);
+        var existentes = new List<CatecismoPt>();
         if (topico == null)
         {
             topico = new CatecismoPtTopico { Titulo = TituloTopico, Slug = slugTopico, IdiomaId = idiomaId };
@@ -53,13 +54,17 @@ public static class ImitacaoCristoUmbSeeder
         }
         else
         {
-            // versão nova do ficheiro: troca os textos deste tópico (e só estes)
-            db.CatecismosPt.RemoveRange(await db.CatecismosPt.Where(c => c.CatecismoPtTopicoId == topico.Id).ToListAsync());
+            existentes = await db.CatecismosPt.Where(c => c.CatecismoPtTopicoId == topico.Id).ToListAsync();
         }
 
-        // pela ordem do livro: os Ids (e portanto a ordem de apresentação) seguem a ordem do ficheiro
+        // pela ordem do livro: os Ids (e portanto a ordem de apresentação) seguem a ordem do ficheiro.
+        // Numa versão nova, o texto é actualizado no mesmo registo: a app guarda os Ids que já abriu.
         foreach (var e in entradas)
-            topico.CatecismosPt.Add(new CatecismoPt { Titulo = e.Titulo, Texto = e.Texto, Slug = SlugHelper.Slugify(e.Titulo), IdiomaId = idiomaId });
+        {
+            var existente = existentes.FirstOrDefault(c => c.Titulo == e.Titulo);
+            if (existente != null) existente.Texto = e.Texto;
+            else topico.CatecismosPt.Add(new CatecismoPt { Titulo = e.Titulo, Texto = e.Texto, Slug = SlugHelper.Slugify(e.Titulo), IdiomaId = idiomaId });
+        }
 
         if (registoVersao == null)
             db.ConfiguracaoSistema.Add(new ConfiguracaoSistema { Chave = ChaveVersao, Valor = VersaoActual.ToString() });
