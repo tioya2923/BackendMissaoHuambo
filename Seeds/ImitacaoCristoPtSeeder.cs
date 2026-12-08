@@ -20,7 +20,7 @@ public static class ImitacaoCristoPtSeeder
     private const string ResourceName = "MissaoBackend.Seeds.ImitacaoCristoPt.json";
     private const string TituloTopico = "Imitação de Cristo";
     private const string ChaveVersao = "ImitacaoCristoPt.Versao";
-    private const int VersaoActual = 1;
+    private const int VersaoActual = 2;                    // 2: linha em branco só entre os pontos numerados
 
     private sealed class EntradaJson
     {
